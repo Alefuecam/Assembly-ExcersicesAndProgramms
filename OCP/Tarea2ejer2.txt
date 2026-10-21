@@ -1,0 +1,76 @@
+TITLE *MASM Template (Ejercicio.asm)*
+
+; Descripcion:
+;   Mi programa asm.
+
+; Libreria de Funciones de Irvine
+INCLUDE Irvine32.inc
+INCLUDE ejerBHmcrs.asm
+
+; SÍMBOLOS
+micr = 0Dh
+milf = 0Ah
+minul = 00h
+
+.DATA
+    ; Directivas de almacenamineto y tipos de datos
+n	sDWORD ? ;OJO aqui es diferente al primero porque si acepto "0"
+i dword 1
+var dword ?
+val2 sdword -1
+; Textos para despliegue
+txtn	BYTE micr, milf, "Teclee el dato N: ", minul
+txtst	BYTE "Siguiente termino: ", minul
+error BYTE micr, milf, "!):No definido", minul
+uno BYTE micr, milf, "(", minul
+dos BYTE micr, milf, "!)", minul
+suma BYTE micr, milf, "(", minul
+adios BYTE micr, milf, "ADIOS.", micr, milf, minul
+   
+    
+
+.CODE
+; Procedimiento principal; inicia main()
+main PROC
+
+	mov edx,0
+	ALE:
+		mov EDX, OFFSET txtn
+		call WriteString
+		call ReadInt        ; Dato en EAX, OJO ReadInt si acepta cn signo, ReadDec no tiene signo
+		call Crlf
+		mov n,eax
+		.IF n<0;aqui puedo usar algo que use Z
+			myWriteStr uno
+			call WriteInt
+			myWriteStr error
+			
+			jmp ALE
+		.ELSE ;hasta aqui funciona
+			mov ecx, i
+			mov eax,1
+			.WHILE ecx<=n 
+				imul ecx
+				inc ecx
+			.ENDW
+		.ENDIF
+	 
+	myWriteStr suma
+	push eax
+	dec ecx
+	mov eax,ecx
+	call WriteDec
+	pop eax
+	myWriteStr dos
+	call WRiteDec
+	myWriteStr adios
+	
+    EXIT
+
+main ENDP
+; Termina el procedimiento principal
+
+; Pueden agregarse más procedimientos
+
+; Termina el area de Ensamble
+END main

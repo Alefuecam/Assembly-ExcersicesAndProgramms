@@ -1,0 +1,28 @@
+# Compressed archives
+*.zip
+*.rar
+*.7z
+
+# Text files
+
+
+# Compiled files
+*.exe
+*.obj
+*.o
+*.bin
+*.com
+*.dll
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db

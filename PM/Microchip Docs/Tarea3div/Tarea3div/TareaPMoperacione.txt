@@ -1,0 +1,15 @@
+rol; rotate left through carry
+El bit mas sifnificativo pasa al carry, al bit menos signficativo pasa valor de carry.
+Resto de bits rotan a la izquierda n+1<-n
+ror; rotate right through carry 
+valor de carry al bit mas significativo, valor del bit menos significativo pasa a carry
+el resto de bots rotan a la derecha.n<-n+1
+sbrc; Skip bit if register is cleared
+Se evalua el valor del bit indicado en algun registro, si hay 0 PC<-PC+2 o 3, si hay 1 PC<-PC+1
+sbr ; set bits in register
+asr; arithmetic shift right R(n)<-R(n+1), n=1,...,6
+subc; en realidad es sbc, es una resta de registros que toma en cuenta el valor del carry
+sbci; una resta de un regustro con una constante que toma en cuenta el carry
+clr; clear register se pone valor 0h en registro
+sec; set carry 
+clc; clear carry 

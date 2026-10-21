@@ -1,0 +1,225 @@
+TITLE *MASM Template	(EjercicioCD2.asm)*
+
+; Descripcion general:
+; Ejercicio 2
+
+; Librerias 
+INCLUDE Irvine32.inc
+
+.DATA
+n DWORD 5;12 ; un facotrial mas grande desborda factorial y deja de funcionar
+x dword 2
+m DWORD 2
+ayuda dword ?
+resExp DWORD 0
+resSum dword 0
+dos dword 2
+eps real8 1.0e-10
+
+xR real8 1.1
+resF dword ?
+msjN BYTE "Valor de n: ", 0
+msjFactor BYTE "Valor de Factor: ", 0
+adios BYTE "ADIOS", 0
+msjMenor BYTE "El menor de la lista es: ", 0
+coma BYTE ", ", 0
+resE real8 ?
+acc real8 0.0
+auxDiv real8 ?
+basura real8 ?
+
+.CODE
+; Procedimiento principal
+main PROC
+    finit
+    
+    ;asi llamo a exponencial
+   ; fld xR
+   ; push n
+   ; call MetodoExp
+   ; fst resF
+   ; call writefloat 
+    ;
+    ;ASI llamo a factorial de int
+    ;push n
+    ;call MetodoFac
+    ;pop resF
+    ;fild resF
+    ;mov reax,resF
+    ;call writefloat
+    ;
+    
+    mov ecx,0
+    mov esi,0 ; es el n que va de 0 a infinito
+;resSum > eps
+
+    .WHILE ecx < n
+        mov ayuda,esi ;para no perder esi
+        shl esi,1 ;2n
+        inc esi ;2n+1
+
+        push esi
+        call MetodoFac ;no afecta esi
+        pop resF
+        fild resF
+        call writefloat
+        call crlf
+        fstp basura;
+
+        fld xR
+        push esi
+        call MetodoExp
+        fst resE
+        call writefloat 
+        call crlf
+        fstp basura;
+
+        fld resE
+        fild resF
+        fdiv
+        call writefloat
+        call crlf
+
+        fstp auxDiv
+
+        ;esta restando div con acc, yo quiero al reves
+
+        fld acc
+        fld auxDiv
+        test ecx, 00000001b
+        JZ impar;jump to flag if zero, esto implica que ecx es impar
+           fsub
+           jmp sigue
+        impar:
+            fadd
+        sigue:
+    call writefloat
+    call crlf
+        fstp acc
+
+        mov esi,ayuda;recupero esi
+        inc esi
+        inc ecx
+    .ENDW
+
+    
+    fld acc
+    call writefloat
+    
+
+    
+    EXIT
+main ENDP
+; Termina el procedimiento principal
+
+
+; MetodoFactorial(auxA)
+    ; hace factorial de parametro que recibe
+.DATA
+dirRetFac DWORD ?
+auxA dword ?
+resA dword ?
+.CODE
+MetodoFac PROC
+     pop dirRetFac
+     pop auxA ; va n
+     
+     
+     
+     mov ebx,auxA
+     mov eax,auxA
+     dec ebx
+    
+     .WHILE ebx > 0
+          mul ebx ;resultado se acumula en eax
+          dec ebx
+     .ENDW
+     mov resA,eax
+     push resA
+     push dirRetFac
+    RET
+MetodoFac ENDP
+
+
+; MetodoExp(x,m)
+    ; eleva x a un exponencial m
+.DATA
+dirRetExp DWORD ?
+auxX real8 ?
+auxM dword ?
+resB real8 ?
+.CODE
+MetodoExp PROC
+;fild f convertir de entero a punto flotante y lo pone en st(0), igual hay fmul
+;multiplica valores de arreglo por factor
+
+     pop dirRetExp
+     pop auxM ; 
+    ; pop auxX ; 
+     fst auxX
+     mov EBX,auxM
+    ; mov esi,auxX
+    ; mov eax,1
+     .WHILE EBX > 1
+          fld auxX
+          fmul 
+          dec EBX
+     .ENDW
+     ;fstp resB
+    ; push resB
+     push dirRetExp
+
+    RET
+MetodoExp ENDP
+
+
+; MenorLista(m, arr)
+    ; Calcule y regrese el menor de los valores
+    ; reales y su índice.
+    ; El menor, lo regresara por el FPU Stack.
+    ; El índice, por el stack del programa.
+.DATA
+dirRetml DWORD ?
+mml DWORD ?
+arrml DWORD ?
+menor REAL8 ?
+menorIndex DWORD ?
+.CODE
+MenorLista PROC
+
+    RET
+MenorLista ENDP
+
+
+; Imprime(m, arr)
+    ; Imprime los "m" valores reales
+.DATA
+dirReti DWORD ?
+mi DWORD ?
+arri DWORD ?
+bote REAL8 ?
+.CODE
+Imprime PROC
+     pop dirReti
+     pop ESI ; va offset
+     pop mi ; va n
+     call crlf
+     mov EBX,0
+
+     .WHILE EBX < mi
+          fld REAL8 PTR [ESI + ebx*type REAL8 ];equivalente a push, pasa valor del stack fpu a arreglo, pero no limpi ese valor en stack
+          call WriteFloat ; imprime lo que hay en stack fpu
+          call crlf
+          fstp bote;borra ese valor ya no usado, lo guarda en bote 
+          ;EL PTR ES NECESARIO PORQUE SINO NO SABES QUE TAMAÑO DEBE SER GUARDADO
+          inc EBX
+     .ENDW
+     call crlf
+     push dirReti
+
+    RET
+Imprime ENDP
+
+
+END main
+; Termina el área de Ensamble

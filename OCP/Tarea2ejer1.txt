@@ -1,0 +1,72 @@
+TITLE EjerBIa, primer ejercicio
+; Uso de macro condicionales selectivas y repetitivas.
+
+; Irvine Library procedures and functions
+INCLUDE Irvine32.inc
+INCLUDE ejerBHmcrs.asm
+
+
+; SÍMBOLOS
+micr = 0Dh
+milf = 0Ah
+minul = 00h
+
+.DATA
+n	DWORD ?
+i dword 1
+; Textos para despliegue
+txtn	BYTE micr, milf, "Teclee el dato N: ", minul
+txtst	BYTE "Siguiente termino: ", minul
+error BYTE micr, milf, "ERROR. TRY AGAIN, out of range N: ", minul
+menos BYTE micr, milf, "-", minul
+suma BYTE micr, milf, "suma total: ", minul
+adios BYTE micr, milf, "ADIOS.", micr, milf, minul
+
+.CODE
+main PROC
+	mov ebx,0
+	mov edx,0
+	ALE:
+		mov EDX, OFFSET txtn
+		call WriteString
+		call ReadDec        ; Dato en EAX, sin signo
+		call Crlf
+		mov n,eax
+		.IF n<1
+			myWriteStr error
+			call WriteDec
+			jmp ALE
+		.ELSE ;hasta aqui funciona
+			mov ecx, i
+			mov eax,0
+			.WHILE ecx<=n 
+				add eax,ecx
+				myWriteStr txtst
+				inc ecx	
+				TEST ecx,00000001b ; para ver si par o impar
+				jz evenValue
+					call WriteDec
+					call crlf
+					jmp aux
+				evenValue:
+					push eax
+					neg eax
+					call WriteInt
+					call crlf
+					pop eax
+				aux:
+					add ebx,eax
+			.ENDW
+		.ENDIF
+	myWriteStr suma
+	mov eax,ebx
+	call WriteDec
+	call crlf
+				
+	mov EDX, OFFSET adios
+	call WriteString
+	call WriteDec
+	EXIT
+main ENDP
+
+END main
